@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hotel Food POS</title>
+    <style>
+        body { font-family: Arial; padding: 30px; background: #f4f4f4; }
+        .card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 10px; }
+        button { padding: 10px 15px; cursor: pointer; }
+        input, select { padding: 8px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+
+<h2>Hotel Food POS - Frontend App</h2>
+
+<div class="card">
+    <h3>Today's Revenue</h3>
+    <p id="revenue">Loading...</p>
+</div>
+
+<div class="card">
+    <h3>Add Menu Item</h3>
+    <input id="itemName" placeholder="Item name">
+    <input id="itemPrice" type="number" placeholder="Price">
+    <button onclick="addItem()">Add</button>
+</div>
+
+<div class="card">
+    <h3>Record Sale</h3>
+    <select id="menuSelect"></select>
+    <input id="quantity" type="number" placeholder="Quantity">
+    <button onclick="sellItem()">Sell</button>
+</div>
+
+<script>
+const BASE_URL = "YOUR_BACKEND_URL";
+
+async function loadRevenue() {
+    const res = await fetch(`${BASE_URL}/api/revenue`);
+    const data = await res.json();
+    document.getElementById("revenue").innerText = data.daily_revenue;
+}
+
+async function loadMenu() {
+    const res = await fetch(`${BASE_URL}/api/menu`);
+    const data = await res.json();
+
+    const select = document.getElementById("menuSelect");
+    select.innerHTML = "";
+
+    data.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.name;
+        option.text = `${item.name} - ${item.price}`;
+        select.appendChild(option);
+    });
+}
+
+async function addItem() {
+    const name = document.getElementById("itemName").value;
+    const price = document.getElementById("itemPrice").value;
+
+    await fetch(`${BASE_URL}/api/add_item`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, price })
+    });
+
+    alert("Item Added");
+    loadMenu();
+}
+
+async function sellItem() {
+    const item = document.getElementById("menuSelect").value;
+    const quantity = document.getElementById("quantity").value;
+
+    const res = await fetch(`${BASE_URL}/api/sell`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item, quantity })
+    });
+
+    const data = await res.json();
+    alert("Sale recorded. Total: " + data.total);
+
+    loadRevenue();
+}
+
+loadRevenue();
+loadMenu();
+</script>
+
+</body>
+</html>
